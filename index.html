@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bhashini APIs</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <img src="logo.png" alt="Bhashini Logo" class="logo" />
+        <h2>Bhashini APIs</h2>
+      </div>
+
+      <nav class="nav">
+        <ul>
+          <li><a href="#overview" class="active">Overall Understanding</a></li>
+          <li><a href="#onboarding">Pre-requisites and Onboarding</a></li>
+          <li><a href="#models">Available Models for Usage</a></li>
+          <li><a href="#search">Pipeline Search Call</a></li>
+          <li><a href="#config">Pipeline Config Call</a></li>
+          <li><a href="#compute">Pipeline Compute Call</a></li>
+          <li><a href="#postman">Download Postman Collection</a></li>
+          <li><a href="#errors">Possible Errors</a></li>
+          <li><a href="#appendix">Appendix</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="content">
+
+      <section id="overview" class="section">
+        <h1>Overall Understanding of the API Calls</h1>
+        <p>
+          This page will help the integrator understand the number of calls that are to be made to do
+          any specific number of tasks that may or may not include Speech Recognition, Translation, and Text-to-Speech.
+        </p>
+        <blockquote>
+          This Bhashini Documentation has been written by <strong>Bhashini Team</strong>. Please reach out to the Bhashini Team on email id 
+          <a href="mailto:digitalindiabhashinidivision@gmail.com">digitalindiabhashinidivision@gmail.com</a>
+          if you face issues implementing the APIs.
+        </blockquote>
+        <p>Please refer to the <a href="#appendix">Appendix</a> for details on full forms.</p>
+      </section>
+
+      <section id="onboarding" class="section">
+        <h1>Pre-requisites and Onboarding</h1>
+        <p>
+          Before integrating the APIs, make sure you have access to a valid <strong>userID</strong> and <strong>ulcaApiKey</strong>. 
+          These credentials are required in every API call.
+        </p>
+        <ul>
+          <li>Sign up on <a href="https://bhashini.gov.in">bhashini.gov.in</a> to obtain access.</li>
+          <li>Ensure you have the correct permissions for ASR, NMT, or TTS services.</li>
+          <li>All API calls must include these headers:
+            <pre><code>userID: your_user_id
+  lcaApiKey: your_api_key</code></pre>
+          </li>
+        </ul>
+      </section>
+
+      <section id="models" class="section">
+        <h1>Available Models for Usage</h1>
+        <p>
+          The ULCA platform hosts a variety of models from institutions like IITs, IIITs, and CDAC.
+          You can access models for Speech Recognition, Translation, Text-to-Speech, and Optical Character Recognition.
+        </p>
+        <p>
+          Each model has a unique <strong>Model ID</strong> that can be retrieved via the <a href="#search">Pipeline Search Call</a>.
+          Integrators can choose appropriate models based on source and target languages.
+        </p>
+      </section>
+
+      <!-- Pipeline Search Call -->
+      <section id="search" class="section">
+        <h1>Pipeline Search Call</h1>
+        <p>
+          The <strong>Pipeline Search API</strong> helps you discover available pipelines and their IDs for a given task 
+          (like ASR, NMT, or TTS) and language pair.
+        </p>
+
+        <h2>Endpoint</h2>
+        <pre><code>POST https://meity-auth.ulcacontrib.org/ulca/apis/v0/model/search</code></pre>
+
+        <h2>Headers</h2>
+        <pre><code>Content-Type: application/json
+userID: &lt;your_user_id&gt;
+ulcaApiKey: &lt;your_ulca_api_key&gt;</code></pre>
+
+        <h2>Request Body</h2>
+        <p>Specify the <code>task</code> and language(s) for which you want to fetch available models or pipelines.</p>
+        <pre><code>{
+  "pipelineTasks": [
+    {
+      "taskType": "asr",
+      "config": {
+        "language": {
+          "sourceLanguage": "hi"
+        }
+      }
+    }
+  ]
+}</code></pre>
+
+        <h2>Response Example</h2>
+        <pre><code>{
+  "count": 1,
+  "pipelineResponse": [
+    {
+      "pipelineId": "asr-nmt-tts-v1",
+      "description": "Speech recognition, translation, and text-to-speech pipeline",
+      "tasks": [
+        {"type": "asr", "language": {"sourceLanguage": "hi"}},
+        {"type": "nmt", "language": {"sourceLanguage": "hi", "targetLanguage": "en"}},
+        {"type": "tts", "language": {"sourceLanguage": "en"}}
+      ]
+    }
+  ]
+}</code></pre>
+
+        <h2>Key Fields Explained</h2>
+        <ul>
+          <li><strong>pipelineId:</strong> Unique identifier of the discovered pipeline.</li>
+          <li><strong>tasks:</strong> List of tasks included in the pipeline (ASR, NMT, TTS, etc.).</li>
+          <li><strong>language:</strong> Defines the source and/or target language for each task.</li>
+        </ul>
+
+        <blockquote>
+          💡 <strong>Note:</strong> Each pipeline may include one or more tasks. 
+          Always check the returned <code>pipelineId</code> before proceeding to the <strong>Pipeline Config</strong> call.
+        </blockquote>
+      </section>
+
+      <!-- Pipeline Config Call -->
+      <section id="config" class="section">
+        <h1>Pipeline Config Call</h1>
+        <p>
+          Once you have identified the <code>pipelineId</code> from the search response, 
+          you need to configure it for execution using the <strong>Pipeline Config API</strong>. 
+          This prepares the pipeline for input processing.
+        </p>
+
+        <h2>Endpoint</h2>
+        <pre><code>POST https://meity-auth.ulcacontrib.org/ulca/apis/v0/model/getModelsPipeline</code></pre>
+
+        <h2>Headers</h2>
+        <pre><code>Content-Type: application/json
+userID: &lt;your_user_id&gt;
+ulcaApiKey: &lt;your_ulca_api_key&gt;</code></pre>
+
+        <h2>Request Body</h2>
+        <pre><code>{
+  "pipelineId": "asr-nmt-tts-v1",
+  "pipelineTasks": [
+    {
+      "taskType": "asr",
+      "config": {
+        "language": {
+          "sourceLanguage": "hi"
+        }
+      }
+    },
+    {
+      "taskType": "nmt",
+      "config": {
+        "language": {
+          "sourceLanguage": "hi",
+          "targetLanguage": "en"
+        }
+      }
+    },
+    {
+      "taskType": "tts",
+      "config": {
+        "language": {
+          "sourceLanguage": "en"
+        }
+      }
+    }
+  ]
+}</code></pre>
+
+        <h2>Response Example</h2>
+        <pre><code>{
+  "pipelineResponseConfig": [
+    {
+      "taskType": "asr",
+      "config": {
+        "serviceId": "asr-model-001",
+        "modelId": "asr-hi-v2"
+      }
+    },
+    {
+      "taskType": "nmt",
+      "config": {
+        "serviceId": "nmt-model-003",
+        "modelId": "nmt-hi-en-v3"
+      }
+    },
+    {
+      "taskType": "tts",
+      "config": {
+        "serviceId": "tts-model-004",
+        "modelId": "tts-en-v1"
+      }
+    }
+  ]
+}</code></pre>
+
+        <h2>Response Field Explanation</h2>
+        <ul>
+          <li><strong>pipelineResponseConfig:</strong> Contains details about configured tasks.</li>
+          <li><strong>serviceId:</strong> Service identifier for each model.</li>
+          <li><strong>modelId:</strong> Model version being used for that task.</li>
+        </ul>
+
+        <blockquote>
+          ⚠️ <strong>Important:</strong> Keep the <code>pipelineId</code> and 
+          <code>pipelineResponseConfig</code> values safe. They are required for 
+          the final <strong>Pipeline Compute</strong> API call.
+        </blockquote>
+      </section>
+
+      <!-- Footer -->
+      <footer>
+        <p>© 2025 Bhashini Documentation</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
